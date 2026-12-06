@@ -1,0 +1,55 @@
+# Omarchy Event Horizon
+
+A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. The Omarchy mark and password field follow the theme accent. A rejected password lights the field and panel outline red.
+
+![Omarchy Event Horizon lock screen preview](preview.png)
+
+[Portrait screenshot](screenshots/portrait.webp) · [Rejected-password screenshot](screenshots/password-rejected.webp)
+
+The screenshots show the Quickshell plugin with sample weather and an AI-generated black-hole wallpaper. Event Horizon uses your active wallpaper.
+
+## Install
+
+Requires Omarchy’s Quickshell shell, the Qt 5 compatibility graphical effects module (`qt6-5compat`), and `shuf` from Coreutils. Disable any other third-party lock plugin before enabling Event Horizon.
+
+```sh
+omarchy plugin add https://github.com/thetxeagle/omarchy-frosted-lockscreen.git --enable
+```
+
+Run `omarchy-shell lock preview` to inspect the layout. Either mouse button dismisses the preview.
+
+## Remove
+
+```sh
+omarchy plugin remove thetxeagle.frosted-lock
+omarchy plugin enable omarchy.lock
+```
+
+If you use the Immurok IK-1, the separately installed authentication service is shared with Oligarchy. Removing the plugin leaves that service available.
+
+## Personalization and unlock
+
+- Put a name in `~/.displayName` and an image at `~/.face`. The lock screen falls back to the account username and a user icon.
+- Change the Omarchy theme to update the logo, card border, and password field accent. The backdrop uses the current wallpaper with a light blur and extra shading behind the clock.
+- Press **Enter** to submit the password. **Esc** or **Ctrl+U** clears the field. The eye button toggles visibility. Password masking returns when the view deactivates.
+- Readers supported by **fprintd** unlock through Omarchy’s fingerprint PAM configuration after enrollment.
+- The **Immurok IK-1** unlocks through the Immurok Linux companion and the shared Oligarchy authentication socket. See the setup below.
+- Weather uses Daily Hub’s local cache and Python 3. The display uses the shell’s locale for temperature units and hides the weather when a valid reading is unavailable or older than 45 minutes.
+- Set `~/.locktimer` to a whole number of seconds to change when the displays go into standby. The default is 120 seconds. `0` keeps the lock screen visible indefinitely.
+
+### Optional Immurok IK-1 unlock
+
+1. Pair the IK-1, enroll a fingerprint, and enable **Screen unlock** in the Immurok Linux companion.
+2. To set up the shared local authentication service, run `sudo bash integrations/immurok/install.sh` from this repository in a desktop terminal. It requires systemd and Python 3. An existing Oligarchy installation of this service can be reused.
+3. Check that `systemctl is-active oligarchy-immurok-auth.socket` reports `active`.
+
+## Development
+
+```sh
+omarchy plugin validate .
+python -m unittest discover -s tests
+```
+
+Inspect focus, the fallback avatar, the red failure state, and a subsequent correct unlock after any change to the password view. The stock lock command is `omarchy system lock`.
+
+The Omarchy mark comes from the [official Omarchy brand assets](https://omarchy.org/brand/). The plugin is MIT-licensed. See [LICENSE](LICENSE).

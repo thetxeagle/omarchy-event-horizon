@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "thetxeagle.frosted-lock",
+  "name": "Omarchy Event Horizon",
+  "version": "1.1.0",
+  "author": "thetxeagle",
+  "license": "MIT",
+  "description": "A frosted, theme-accented Quickshell lock screen for Omarchy.",
+  "omarchy": {
+    "clonedFrom": "omarchy.lock"
+  },
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  },
+  "repository": "https://github.com/thetxeagle/omarchy-frosted-lockscreen"
+}

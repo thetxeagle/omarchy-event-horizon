@@ -1,0 +1,22 @@
+[Unit]
+Description=Immurok authentication for Oligarchy
+After=immurok-daemon.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/oligarchy-lock/immurok-auth.py
+StandardInput=socket
+StandardOutput=null
+RuntimeMaxSec=42s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH

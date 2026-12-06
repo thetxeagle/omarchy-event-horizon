@@ -1,0 +1,17 @@
+{
+  "sessionLocked": "SESSION LOCKED",
+  "enterPassword": "Enter password",
+  "checking": "Checking…",
+  "keyboardHint": "enter unlocks  •  esc clears",
+  "fingerprintAvailable": "Fingerprint available",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "weather.clear": "Clear",
+  "weather.partlyCloudy": "Partly cloudy",
+  "weather.overcast": "Overcast",
+  "weather.fog": "Fog",
+  "weather.drizzle": "Drizzle",
+  "weather.rain": "Rain",
+  "weather.snow": "Snow",
+  "weather.thunderstorms": "Thunderstorms"
+}

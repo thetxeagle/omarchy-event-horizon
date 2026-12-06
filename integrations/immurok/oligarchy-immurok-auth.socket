@@ -1,0 +1,14 @@
+[Unit]
+Description=Immurok authentication socket for Oligarchy
+
+[Socket]
+ListenStream=/run/oligarchy-immurok-auth.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+Accept=yes
+RemoveOnStop=yes
+MaxConnections=4
+
+[Install]
+WantedBy=sockets.target
