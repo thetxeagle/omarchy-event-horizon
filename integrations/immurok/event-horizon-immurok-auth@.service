@@ -1,9 +1,9 @@
 [Unit]
-Description=Immurok authentication for Oligarchy
+Description=Immurok authentication for Omarchy Event Horizon
 After=immurok-daemon.service
 
 [Service]
-ExecStart=/usr/bin/python3 -I /usr/local/libexec/oligarchy-lock/immurok-auth.py
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/event-horizon/immurok-auth.py
 StandardInput=socket
 StandardOutput=null
 RuntimeMaxSec=42s

@@ -25,7 +25,7 @@ Item {
   property bool passwordPamConfigured: false
   property bool fingerprintConfigured: false
   property bool immurokAvailable: false
-  readonly property string immurokSocketPath: "/run/oligarchy-immurok-auth.sock"
+  readonly property string immurokSocketPath: "/run/event-horizon-immurok-auth.sock"
   readonly property bool canTryImmurok: lockRequested && sessionLock.secure && immurokAvailable
   property bool previewVisible: false
   property var weatherSnapshot: null

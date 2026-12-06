@@ -1,8 +1,8 @@
 [Unit]
-Description=Immurok authentication socket for Oligarchy
+Description=Immurok authentication socket for Omarchy Event Horizon
 
 [Socket]
-ListenStream=/run/oligarchy-immurok-auth.sock
+ListenStream=/run/event-horizon-immurok-auth.sock
 SocketUser=root
 SocketGroup=root
 SocketMode=0600

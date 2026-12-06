@@ -75,7 +75,7 @@ def authenticate(client):
             return False
         # Immurok 0.9.4 routes service names containing "login" through
         # Screen unlock. This distinct service cannot use its login pre-auth.
-        daemon.sendall(f"AUTH:{username}:oligarchy-lock-login\n".encode())
+        daemon.sendall(f"AUTH:{username}:event-horizon-lock-login\n".encode())
         return has_authenticated(client, daemon)
 
 

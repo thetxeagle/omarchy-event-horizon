@@ -25,8 +25,6 @@ omarchy plugin remove thetxeagle.frosted-lock
 omarchy plugin enable omarchy.lock
 ```
 
-If you use the Immurok IK-1, the separately installed authentication service is shared with Oligarchy. Removing the plugin leaves that service available.
-
 ## Personalization and unlock
 
 - Put a name in `~/.displayName` and an image at `~/.face`. The lock screen falls back to the account username and a user icon.
@@ -40,15 +38,37 @@ If you use the Immurok IK-1, the separately installed authentication service is 
 Fingerprint unlock is enabled when Event Horizon detects an enrolled fprintd reader or the configured Immurok service.
 
 - **fprintd-compatible readers** use Omarchy’s fingerprint PAM configuration after enrollment. For specific models, see the [libfprint device list](https://fprint.freedesktop.org/supported-devices.html). Driver availability depends on the installed libfprint version.
-- **Immurok IK-1** uses the Immurok Linux companion and the shared Oligarchy authentication socket.
+- **Immurok IK-1** uses the Immurok Linux companion and Event Horizon’s own fingerprint service.
 
 To report a fingerprint problem or request support for a new reader, [open an issue](https://github.com/thetxeagle/omarchy-event-horizon/issues/new) with the reader model and your Omarchy version.
 
 ### Optional Immurok IK-1 unlock
 
+Event Horizon installs and runs independently of Oligarchy. The IK-1 setup is optional and uses the Immurok Linux companion. Password and fprintd unlock are part of the regular installation.
+
 1. Pair the IK-1, enroll a fingerprint, and enable **Screen unlock** in the Immurok Linux companion.
-2. To set up the shared local authentication service, run `sudo bash integrations/immurok/install.sh` from this repository in a desktop terminal. It requires systemd and Python 3. An existing Oligarchy installation of this service can be reused.
-3. Check that `systemctl is-active oligarchy-immurok-auth.socket` reports `active`.
+2. Download `event-horizon-immurok-v1.1.1.tar.gz` from the [v1.1.1 release](https://github.com/thetxeagle/omarchy-event-horizon/releases/tag/v1.1.1) into your Downloads folder.
+3. Run the following in a desktop terminal. It checks the release checksum in root-owned staging before installing the service.
+
+```bash
+sudo /usr/bin/bash -s -- "$HOME/Downloads/event-horizon-immurok-v1.1.1.tar.gz" <<'INSTALL_IMMUROK'
+set -euo pipefail
+umask 077
+stage=$(/usr/bin/mktemp -d /run/event-horizon-immurok.XXXXXXXX)
+trap '/usr/bin/rm -rf -- "$stage"' EXIT
+/usr/bin/install -m 0600 -- "$1" "$stage/release.tar.gz"
+printf '%s  %s\n' '66c91d5482b3313cb376e4a3e45044465b57b9ab43ee1ef08db72fcda71ebdb5' "$stage/release.tar.gz" | /usr/bin/sha256sum --check --status || {
+  printf '%s\n' 'The Event Horizon release checksum did not match.' >&2
+  exit 1
+}
+for payload in install.sh auth.py event-horizon-immurok-auth.socket event-horizon-immurok-auth@.service; do
+  /usr/bin/tar -xOzf "$stage/release.tar.gz" -- "$payload" >"$stage/$payload"
+done
+/usr/bin/bash "$stage/install.sh"
+INSTALL_IMMUROK
+```
+
+Check that `systemctl is-active event-horizon-immurok-auth.socket` reports `active`, then update or enable Event Horizon.
 
 ## Development
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1] - 2026-12-06
+
+### Changed
+
+- Use a dedicated Event Horizon service for the optional Immurok IK-1.
+- Verify the released fingerprint helper and systemd units in root-owned staging before installation. Existing IK-1 users can install the new service before updating the plugin.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

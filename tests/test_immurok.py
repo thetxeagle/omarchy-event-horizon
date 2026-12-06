@@ -67,7 +67,7 @@ class ImmurokTests(unittest.TestCase):
         approved, received = self.relay([b"OK:AUTH", b"ENTICATED\n"])
         username = pwd.getpwuid(self.uid).pw_name
         self.assertTrue(approved)
-        self.assertEqual(received, [f"AUTH:{username}:oligarchy-lock-login\n".encode()])
+        self.assertEqual(received, [f"AUTH:{username}:event-horizon-lock-login\n".encode()])
 
     def test_software_pre_auth_and_partial_results_are_rejected(self):
         for reply in (b"OK:PRE_AUTH\n", b"OK:AUTHENTICATED", b"DENY:FP_DENIED\n", b""):
