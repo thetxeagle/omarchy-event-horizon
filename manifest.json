@@ -16,5 +16,5 @@
   "entryPoints": {
     "service": "Service.qml"
   },
-  "repository": "https://github.com/thetxeagle/omarchy-frosted-lockscreen"
+  "repository": "https://github.com/thetxeagle/omarchy-event-horizon"
 }

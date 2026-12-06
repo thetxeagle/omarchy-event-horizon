@@ -13,7 +13,7 @@ The screenshots show the Quickshell plugin with sample weather and an AI-generat
 Requires Omarchy’s Quickshell shell, the Qt 5 compatibility graphical effects module (`qt6-5compat`), and `shuf` from Coreutils. Disable any other third-party lock plugin before enabling Event Horizon.
 
 ```sh
-omarchy plugin add https://github.com/thetxeagle/omarchy-frosted-lockscreen.git --enable
+omarchy plugin add https://github.com/thetxeagle/omarchy-event-horizon.git --enable
 ```
 
 Run `omarchy-shell lock preview` to inspect the layout. Either mouse button dismisses the preview.
@@ -32,10 +32,13 @@ If you use the Immurok IK-1, the separately installed authentication service is 
 - Put a name in `~/.displayName` and an image at `~/.face`. The lock screen falls back to the account username and a user icon.
 - Change the Omarchy theme to update the logo, card border, and password field accent. The backdrop uses the current wallpaper with a light blur and extra shading behind the clock.
 - Press **Enter** to submit the password. **Esc** or **Ctrl+U** clears the field. The eye button toggles visibility. Password masking returns when the view deactivates.
-- Readers supported by **fprintd** unlock through Omarchy’s fingerprint PAM configuration after enrollment.
-- The **Immurok IK-1** unlocks through the Immurok Linux companion and the shared Oligarchy authentication socket. See the setup below.
 - Weather uses Daily Hub’s local cache and Python 3. The display uses the shell’s locale for temperature units and hides the weather when a valid reading is unavailable or older than 45 minutes.
 - Set `~/.locktimer` to a whole number of seconds to change when the displays go into standby. The default is 120 seconds. `0` keeps the lock screen visible indefinitely.
+
+## Fingerprint readers
+
+- **fprintd-compatible readers** use Omarchy’s fingerprint PAM configuration after enrollment. For specific models, see the [libfprint device list](https://fprint.freedesktop.org/supported-devices.html). Driver availability depends on the installed libfprint version.
+- **Immurok IK-1** uses the Immurok Linux companion and the shared Oligarchy authentication socket. A physical IK-1 unlocked Oligarchy through this integration, and the Event Horizon preview detected that same installed service.
 
 ### Optional Immurok IK-1 unlock
 
