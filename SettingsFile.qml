@@ -26,7 +26,7 @@ FileView {
     ready = true
   }
   onFileChanged: reload()
-  onSaved: reload()
+  onSaved: values = Settings.parse(text())
 
   function write(next) {
     setText(JSON.stringify(Settings.normalize(next), null, 2) + "\n")

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-06
+
+### Fixed
+
+- Keep Save and Close responsive when settings are saved twice, and allow the launcher to reopen Settings after the window is closed.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added

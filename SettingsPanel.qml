@@ -12,8 +12,6 @@ Item {
 
   property var shell: null
   property bool opened: false
-  property bool closingFromHost: false
-  property bool saving: false
   property string selectedAvatar: ""
   property string message: ""
   property bool failed: false
@@ -30,15 +28,13 @@ Item {
   }
 
   function close() {
-    closingFromHost = true
     opened = false
-    closingFromHost = false
   }
 
   function requestClose() {
-    if (saving) return
-    if (shell && typeof shell.hide === "function") shell.hide(pluginId)
-    else close()
+    if (!opened) return
+    if (shell && typeof shell.hide === "function" && shell.hide(pluginId)) return
+    close()
   }
 
   function loadForm() {
@@ -51,8 +47,7 @@ Item {
   }
 
   function save() {
-    if (saving || !config.ready || (timeout.text !== "" && !timeout.acceptableInput)) return
-    saving = true
+    if (!config.ready || (timeout.text !== "" && !timeout.acceptableInput)) return
     failed = false
     message = ""
     config.write({
@@ -62,17 +57,14 @@ Item {
       weatherEnabled: weatherEnabled.checked,
       weatherLocation: weatherLocation.text
     })
+    // FileView writes synchronously and emits no signal for unchanged text.
+    if (!failed) message = strings.t("settings.saved")
   }
 
   SettingsFile {
     id: config
     onReadyChanged: if (ready && root.opened) root.loadForm()
-    onSaved: {
-      root.saving = false
-      root.message = strings.t("settings.saved")
-    }
     onSaveFailed: {
-      root.saving = false
       root.failed = true
       root.message = strings.t("settings.saveFailed")
     }
@@ -92,9 +84,7 @@ Item {
     implicitHeight: 625
     minimumSize: Qt.size(380, 350)
 
-    onVisibleChanged: {
-      if (!visible && root.opened && !root.closingFromHost) root.requestClose()
-    }
+    onClosed: if (root.opened) Qt.callLater(root.requestClose)
 
     Shortcut {
       sequence: "Escape"
@@ -232,14 +222,13 @@ Item {
 
         SettingsButton {
           text: strings.t("settings.close")
-          enabled: !root.saving
           onClicked: root.requestClose()
         }
 
         SettingsButton {
           text: strings.t("settings.save")
           highlighted: true
-          enabled: config.ready && !root.saving && (timeout.text === "" || timeout.acceptableInput)
+          enabled: config.ready && (timeout.text === "" || timeout.acceptableInput)
           onClicked: root.save()
         }
       }
