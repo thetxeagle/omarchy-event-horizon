@@ -37,8 +37,12 @@ If you use the Immurok IK-1, the separately installed authentication service is 
 
 ## Fingerprint readers
 
+Fingerprint unlock is enabled when Event Horizon detects an enrolled fprintd reader or the configured Immurok service.
+
 - **fprintd-compatible readers** use Omarchy’s fingerprint PAM configuration after enrollment. For specific models, see the [libfprint device list](https://fprint.freedesktop.org/supported-devices.html). Driver availability depends on the installed libfprint version.
-- **Immurok IK-1** uses the Immurok Linux companion and the shared Oligarchy authentication socket. A physical IK-1 unlocked Oligarchy through this integration, and the Event Horizon preview detected that same installed service.
+- **Immurok IK-1** uses the Immurok Linux companion and the shared Oligarchy authentication socket.
+
+To report a fingerprint problem or request support for a new reader, [open an issue](https://github.com/thetxeagle/omarchy-event-horizon/issues/new) with the reader model and your Omarchy version.
 
 ### Optional Immurok IK-1 unlock
 

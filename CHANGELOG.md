@@ -10,7 +10,7 @@
 
 - Name the plugin Omarchy Event Horizon and show the clock in 12-hour format with AM or PM.
 - Add a marketplace preview and gallery with landscape, portrait, and rejected-password screenshots.
-- Document fingerprint compatibility through fprintd and the tested Immurok IK-1 integration.
+- Document fingerprint compatibility through fprintd and Immurok IK-1, with an issue link for reader problems and support requests.
 - Rename the public repository to `omarchy-event-horizon` and update the installation URL.
 
 - Experiment with a wallpaper-first layout. A large clock, date, and rotating tagline sit on the left, with the frosted sign-in panel on the right.
