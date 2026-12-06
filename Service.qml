@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Pam
 import Quickshell.Wayland
 import qs.Commons as Commons
+import "Settings.js" as Settings
 
 Item {
   id: root
@@ -16,7 +17,7 @@ Item {
   readonly property string userName: Quickshell.env("USER") || Quickshell.env("LOGNAME")
   readonly property string currentBackgroundLink: stateHome + "/omarchy/current/background"
   readonly property int defaultBlankDelaySeconds: 120
-  readonly property int maximumBlankDelaySeconds: 2147483
+  readonly property int maximumBlankDelaySeconds: Settings.maximumTimeout
 
   property bool lockRequested: false
   property bool pendingSessionLock: false
@@ -29,7 +30,9 @@ Item {
   readonly property bool canTryImmurok: lockRequested && sessionLock.secure && immurokAvailable
   property bool previewVisible: false
   property var weatherSnapshot: null
-  readonly property bool needsWeather: previewVisible || (locked && !displayBlanked)
+  readonly property bool needsWeather: config.values.weatherEnabled && (previewVisible || (locked && !displayBlanked))
+  readonly property string weatherLocation: config.values.weatherLocation
+  readonly property var configuredBlankDelay: config.values.blankDelaySeconds
   property string enteredPassword: ""
   property string pendingPassword: ""
   property string failureMessage: ""
@@ -108,6 +111,18 @@ Item {
     beginLock()
   }
 
+  SettingsFile { id: config }
+
+  onWeatherLocationChanged: {
+    weatherSnapshot = null
+    if (needsWeather) {
+      weatherReader.running = false
+      weatherRefresh.restart()
+    }
+  }
+
+  onConfiguredBlankDelayChanged: if (lockRequested) refreshBlankDelay()
+
   onNeedsWeatherChanged: {
     if (!needsWeather) {
       weatherReader.running = false
@@ -116,6 +131,7 @@ Item {
   }
 
   Timer {
+    id: weatherRefresh
     interval: 15 * 60 * 1000
     repeat: true
     triggeredOnStart: true
@@ -172,6 +188,7 @@ Item {
       return false
     }
 
+    config.reload()
     resetAuthenticationState()
     immurokAvailable = false
     lockRequested = true
@@ -222,7 +239,16 @@ Item {
   }
 
   function refreshBlankDelay() {
-    if (!lockTimerProcess.running) lockTimerProcess.running = true
+    if (configuredBlankDelay !== null) {
+      applyBlankDelay(configuredBlankDelay)
+    } else if (!lockTimerProcess.running) {
+      lockTimerProcess.running = true
+    }
+  }
+
+  function applyBlankDelay(seconds) {
+    blankDelaySeconds = seconds
+    if (lockRequested && !displayBlanked) startBlankWindow()
   }
 
   function runWake() {
@@ -396,6 +422,8 @@ Item {
         backgroundPath: root.backgroundPath
         backgroundVersion: root.backgroundVersion
         weatherSnapshot: root.weatherSnapshot
+        configuredDisplayName: config.values.displayName
+        avatarPath: config.values.avatarPath
         fingerprintConfigured: root.fingerprintConfigured || root.immurokAvailable
         authenticatingPassword: root.authenticatingPassword
         failureMessage: root.failureMessage
@@ -426,6 +454,8 @@ Item {
       backgroundPath: root.backgroundPath
       backgroundVersion: root.backgroundVersion
       weatherSnapshot: root.weatherSnapshot
+      configuredDisplayName: config.values.displayName
+      avatarPath: config.values.avatarPath
       fingerprintConfigured: root.fingerprintConfigured || root.immurokAvailable
       authenticatingPassword: false
       failureMessage: ""
@@ -527,8 +557,7 @@ Item {
         if (!Number.isInteger(parsed) || parsed < 0 || parsed > root.maximumBlankDelaySeconds)
           parsed = root.defaultBlankDelaySeconds
 
-        root.blankDelaySeconds = parsed
-        if (root.lockRequested && !root.displayBlanked) root.startBlankWindow()
+        if (root.configuredBlankDelay === null) root.applyBlankDelay(parsed)
       }
     }
   }
@@ -702,6 +731,7 @@ Item {
     }
 
     function preview(): string {
+      config.reload()
       root.refreshBackground()
       root.refreshFingerprintStatus()
       immurokCheckProc.running = true

@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
-from weather_snapshot import MAX_LOCATION_BYTES, current_snapshot
+from weather_snapshot import MAX_LOCATION_BYTES, configured_snapshot, current_snapshot
 
 
 class WeatherSnapshotTests(unittest.TestCase):
@@ -17,6 +17,7 @@ class WeatherSnapshotTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.location = Path(directory.name) / "weather.json"
+        self.settings = Path(directory.name) / "event-horizon.json"
         self.request = self.enterContext(patch("weather_snapshot.request_json"))
 
     def snapshot(self):
@@ -75,6 +76,44 @@ class WeatherSnapshotTests(unittest.TestCase):
             {"current_condition": [{"temp_C": "13", "weatherCode": "unknown"}]},
         ]
         self.assertIsNone(self.snapshot())
+
+    def test_missing_or_non_explicit_consent_does_not_contact_providers(self):
+        for settings in (None, "invalid JSON", "{}", '{"weatherEnabled":false}',
+                         '{"weatherEnabled":"true"}', '{"weatherEnabled":1}'):
+            with self.subTest(settings=settings):
+                if settings is not None:
+                    self.settings.write_text(settings)
+                self.assertIsNone(configured_snapshot(self.settings, self.location, self.now))
+                self.request.assert_not_called()
+
+    def test_enabled_weather_uses_saved_omarchy_location_when_override_is_blank(self):
+        self.settings.write_text('{"weatherEnabled":true,"weatherLocation":""}')
+        self.location.write_text('{"latitude":40.5,"longitude":-74.5}')
+        self.request.return_value = self.open_meteo
+
+        self.assertEqual(configured_snapshot(self.settings, self.location, self.now)["condition"], "snow")
+        query = parse_qs(urlparse(self.request.call_args.args[0]).query)
+        self.assertEqual(query["latitude"], ["40.5"])
+
+    def test_enabled_weather_respects_an_independent_city_override(self):
+        self.settings.write_text('{"weatherEnabled":true,"weatherLocation":"  Paris, France  "}')
+        self.location.write_text('{"latitude":40.5,"longitude":-74.5}')
+        self.request.return_value = self.wttr
+
+        self.assertEqual(configured_snapshot(self.settings, self.location, self.now)["condition"], "overcast")
+        self.request.assert_called_once_with("https://wttr.in/Paris%2C%20France?format=j1")
+
+    def test_enabled_weather_accepts_coordinates_and_rejects_out_of_range_overrides(self):
+        self.settings.write_text('{"weatherEnabled":true,"weatherLocation":"48.85, 2.35"}')
+        self.request.return_value = self.open_meteo
+        self.assertEqual(configured_snapshot(self.settings, self.location, self.now)["temperatureC"], 5.5)
+        query = parse_qs(urlparse(self.request.call_args.args[0]).query)
+        self.assertEqual((query["latitude"], query["longitude"]), (["48.85"], ["2.35"]))
+
+        self.request.reset_mock()
+        self.settings.write_text('{"weatherEnabled":true,"weatherLocation":"91, 2.35"}')
+        self.assertIsNone(configured_snapshot(self.settings, self.location, self.now))
+        self.request.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Event Horizon Settings
+Comment=Configure your Omarchy lock screen
+Exec=omarchy-shell shell summon thetxeagle.frosted-lock "{}"
+Icon=preferences-system
+Categories=Settings;
+Terminal=false

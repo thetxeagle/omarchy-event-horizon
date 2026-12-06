@@ -1,12 +1,15 @@
 """Fetch current conditions using the location set by Omarchy's weather widget."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
 from urllib.parse import quote, urlencode
 
 
+PLUGIN_SETTINGS = Path("omarchy/event-horizon.json")
+MAX_SETTINGS_BYTES = 32 * 1024
 OMARCHY_LOCATION = Path(".local/state/omarchy/settings/weather.json")
 MAX_LOCATION_BYTES = 4096
 MAX_RESPONSE_BYTES = 128 * 1024
@@ -114,16 +117,33 @@ def wttr_snapshot(query, now):
     return reading(temperature, WTTR_CONDITIONS.get(code), False, now)
 
 
-def current_snapshot(location_file, now):
-    location = {}
+def read_local_object(path, limit, missing=None):
     try:
-        if location_file.exists():
-            if not location_file.is_file():
-                return None
-            with location_file.open("rb") as stream:
-                location = decode_object(stream.read(MAX_LOCATION_BYTES + 1), MAX_LOCATION_BYTES)
+        if not path.exists():
+            return missing
+        if path.is_file():
+            with path.open("rb") as stream:
+                return decode_object(stream.read(limit + 1), limit)
     except OSError:
-        return None
+        pass
+    return None
+
+
+def location_override(value):
+    parts = value.split(",")
+    if len(parts) == 2:
+        try:
+            latitude, longitude = map(float, parts)
+        except (ValueError, OverflowError):
+            pass
+        else:
+            return {"latitude": latitude, "longitude": longitude}
+    return {"name": value}
+
+
+def current_snapshot(location_file, now, override=""):
+    location = (location_override(override) if override
+                else read_local_object(location_file, MAX_LOCATION_BYTES, missing={}))
     if location is None:
         return None
 
@@ -146,5 +166,18 @@ def current_snapshot(location_file, now):
     return wttr_snapshot(quote(name, safe=""), now)
 
 
+def configured_snapshot(settings_file, location_file, now):
+    settings = read_local_object(settings_file, MAX_SETTINGS_BYTES)
+    if not settings or settings.get("weatherEnabled") is not True:
+        return None
+
+    override = settings.get("weatherLocation", "")
+    if not isinstance(override, str) or len(override) > 256:
+        return None
+    return current_snapshot(location_file, now, override.strip())
+
+
 if __name__ == "__main__":
-    print(json.dumps(current_snapshot(Path.home() / OMARCHY_LOCATION, time.time())))
+    home = Path.home()
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or (home / ".config"))
+    print(json.dumps(configured_snapshot(config_home / PLUGIN_SETTINGS, home / OMARCHY_LOCATION, time.time())))

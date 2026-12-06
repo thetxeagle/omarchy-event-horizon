@@ -17,6 +17,8 @@ Item {
   property bool loadBackground: true
   property string passwordText: ""
   property string displayName: ""
+  property string configuredDisplayName: ""
+  property string avatarPath: ""
   property string tagline: ""
   property var weatherSnapshot: null
   property bool passwordVisible: false
@@ -353,7 +355,7 @@ Item {
             objectName: "lockAvatar"
             anchors.fill: parent
             anchors.margins: 3 * root.unit
-            source: root.fileUrl(root.homeDirectory ? root.homeDirectory + "/.face" : "")
+            source: root.fileUrl(root.avatarPath || (root.homeDirectory ? root.homeDirectory + "/.face" : ""))
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: 256
             sourceSize.height: 256
@@ -384,7 +386,7 @@ Item {
         Label {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - avatarFrame.width - parent.spacing
-          text: root.displayName || root.username
+          text: root.configuredDisplayName || root.displayName || root.username
           font.pixelSize: 25 * root.unit
           font.weight: Font.DemiBold
           elide: Text.ElideRight

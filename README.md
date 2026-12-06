@@ -23,15 +23,32 @@ Run `omarchy-shell lock preview` to inspect the layout. Either mouse button dism
 ```sh
 omarchy plugin remove thetxeagle.frosted-lock
 omarchy plugin enable omarchy.lock
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/event-horizon-settings.desktop"
 ```
+
+## Settings
+
+Open **Event Horizon Settings** with:
+
+```sh
+omarchy-shell shell summon thetxeagle.frosted-lock '{}'
+```
+
+To add it to your application menu, run:
+
+```sh
+install -Dm644 ~/.config/omarchy/plugins/thetxeagle.frosted-lock/event-horizon-settings.desktop \
+  "${XDG_DATA_HOME:-$HOME/.local/share}/applications/event-horizon-settings.desktop"
+```
+
+The panel saves your display name, local profile image, display timeout, and weather settings in `~/.config/omarchy/event-horizon.json` (or under `$XDG_CONFIG_HOME`). Blank settings fall back to `~/.displayName`, `~/.face`, and `~/.locktimer`. The default timeout is 120 seconds. Set it to `0` to keep the display on while the session stays locked.
+
+Weather is off by default. Select **Show weather on the lock screen**, then click **Save** to enable it. Enter a city or latitude and longitude to use a separate location. Leave it blank to follow Omarchy’s built-in Weather location. While the lock screen or preview is visible, Event Horizon may send the location to Open-Meteo or wttr.in using Python 3 and curl. Automatic location may use your IP address with geo.omarchy.org or wttr.in. The display follows the shell’s locale for temperature units and hides weather when a valid reading is unavailable.
 
 ## Personalization and unlock
 
-- Put a name in `~/.displayName` and an image at `~/.face`. The lock screen falls back to the account username and a user icon.
 - Change the Omarchy theme to update the logo, card border, and password field accent. The backdrop uses the current wallpaper with a light blur and extra shading behind the clock.
 - Press **Enter** to submit the password. **Esc** or **Ctrl+U** clears the field. The eye button toggles visibility. Password masking returns when the view deactivates.
-- Weather follows the location set in Omarchy’s built-in Weather panel. It uses the same providers, Open-Meteo and wttr.in, through Python 3 and curl while the lock screen or preview is visible. With automatic location, it uses Omarchy’s IP-based lookup. The display follows the shell’s locale for temperature units and hides weather when a valid reading is unavailable.
-- Set `~/.locktimer` to a whole number of seconds to change when the displays go into standby. The default is 120 seconds. `0` keeps the lock screen visible indefinitely.
 
 ## Fingerprint readers
 

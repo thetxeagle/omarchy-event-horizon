@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0] - 2026-12-06
+
+### Added
+
+- Open Event Horizon Settings to choose a display name and local profile image, set the display timeout, and configure weather.
+
+### Fixed
+
+- Keep weather requests off until the user opts in. The settings panel names the providers and explains IP-based location.
+
 ## [1.1.2] - 2026-12-06
 
 ### Fixed
