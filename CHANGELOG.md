@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.2] - 2026-12-06
+
+### Fixed
+
+- Follow the built-in Omarchy Weather panel’s location and providers so conditions appear on stock Omarchy installs.
+
 ## [1.1.1] - 2026-12-06
 
 ### Changed

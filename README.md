@@ -30,7 +30,7 @@ omarchy plugin enable omarchy.lock
 - Put a name in `~/.displayName` and an image at `~/.face`. The lock screen falls back to the account username and a user icon.
 - Change the Omarchy theme to update the logo, card border, and password field accent. The backdrop uses the current wallpaper with a light blur and extra shading behind the clock.
 - Press **Enter** to submit the password. **Esc** or **Ctrl+U** clears the field. The eye button toggles visibility. Password masking returns when the view deactivates.
-- Weather uses Daily Hub’s local cache and Python 3. The display uses the shell’s locale for temperature units and hides the weather when a valid reading is unavailable or older than 45 minutes.
+- Weather follows the location set in Omarchy’s built-in Weather panel. It uses the same providers, Open-Meteo and wttr.in, through Python 3 and curl while the lock screen or preview is visible. With automatic location, it uses Omarchy’s IP-based lookup. The display follows the shell’s locale for temperature units and hides weather when a valid reading is unavailable.
 - Set `~/.locktimer` to a whole number of seconds to change when the displays go into standby. The default is 120 seconds. `0` keeps the lock screen visible indefinitely.
 
 ## Fingerprint readers

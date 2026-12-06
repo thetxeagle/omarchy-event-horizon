@@ -2,66 +2,80 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlparse
 
-from weather_snapshot import MAX_AGE, current_snapshot
+from weather_snapshot import MAX_LOCATION_BYTES, current_snapshot
 
 
 class WeatherSnapshotTests(unittest.TestCase):
     now = 1800000000
-    home_location = [40.5, -74.5]
-    other_location = [47.5, -122.5]
+    open_meteo = {"current": {"temperature_2m": 5.5, "weather_code": 71, "is_day": 0}}
+    wttr = {"current_condition": [{"temp_C": "13", "weatherCode": "119"}]}
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
-        self.root = Path(directory.name)
-        self.cache = self.root / "cache"
-        self.cache.mkdir()
-        self.location = self.root / "weather.json"
-
-    def write_report(self, name, coordinates, age, temperature, code=2):
-        record = {
-            "coordinates": coordinates,
-            "saved_at": self.now - age,
-            "report": {
-                "current": {"temperature_2m": temperature, "weather_code": code, "is_day": 0},
-            },
-        }
-        (self.cache / (name + ".json")).write_text(json.dumps(record))
+        self.location = Path(directory.name) / "weather.json"
+        self.request = self.enterContext(patch("weather_snapshot.request_json"))
 
     def snapshot(self):
-        return current_snapshot(self.cache, self.location, self.now)
+        return current_snapshot(self.location, self.now)
 
-    def test_automatic_location_reads_most_recent_valid_report(self):
-        self.write_report("old", self.home_location, 200, 17)
-        self.write_report("new", self.other_location, 10, 5, code=71)
-        self.write_report("broken", self.home_location, 1, None)
+    def test_uses_coordinates_from_the_stock_location_setting(self):
+        self.location.write_text('{"name":"Example","latitude":"40.5","longitude":-74.5,"country":"US"}')
+        self.request.return_value = self.open_meteo
 
         self.assertEqual(self.snapshot(), {
-            "temperatureC": 5,
-            "condition": "snow",
-            "night": True,
-            "savedAt": self.now - 10,
+            "temperatureC": 5.5, "condition": "snow", "night": True, "savedAt": self.now,
         })
+        self.request.assert_called_once()
+        request = urlparse(self.request.call_args.args[0])
+        self.assertEqual((request.scheme, request.netloc, request.path),
+                         ("https", "api.open-meteo.com", "/v1/forecast"))
+        self.assertEqual(parse_qs(request.query)["latitude"], ["40.5"])
+        self.assertEqual(parse_qs(request.query)["longitude"], ["-74.5"])
 
-    def test_pinned_location_never_falls_back_to_another_location(self):
-        self.location.write_text(json.dumps({
-            "name": "Home", "latitude": "40.5", "longitude": "-74.5",
-        }))
-        self.write_report("other", self.other_location, 10, 5)
+    def test_automatic_location_uses_omarchy_lookup(self):
+        self.request.side_effect = [{"latitude": 47.5, "longitude": -122.5}, self.open_meteo]
+
+        self.assertEqual(self.snapshot()["condition"], "snow")
+        self.assertEqual(self.request.call_args_list[0].args, ("https://geo.omarchy.org/",))
+        self.assertEqual(parse_qs(urlparse(self.request.call_args.args[0]).query)["latitude"], ["47.5"])
+
+    def test_automatic_location_uses_wttr_own_lookup_when_geolocation_fails(self):
+        self.request.side_effect = [None, self.wttr]
+        self.assertEqual(self.snapshot()["condition"], "overcast")
+        self.assertEqual(self.request.call_args.args, ("https://wttr.in/?format=j1",))
+
+    def test_uses_same_pinned_location_when_primary_provider_fails(self):
+        self.location.write_text('{"latitude":40.5,"longitude":-74.5}')
+        self.request.side_effect = [None, self.wttr]
+
+        self.assertEqual(self.snapshot()["temperatureC"], 13)
+        self.assertEqual(self.request.call_args.args, ("https://wttr.in/40.5,-74.5?format=j1",))
+
+    def test_name_only_locations_are_encoded_without_changing_the_destination(self):
+        self.location.write_text(json.dumps({"name": "Example /?place=Town"}))
+        self.request.return_value = self.wttr
+        self.assertEqual(self.snapshot()["condition"], "overcast")
+        self.request.assert_called_once_with("https://wttr.in/Example%20%2F%3Fplace%3DTown?format=j1")
+
+    def test_invalid_settings_do_not_send_requests(self):
+        for invalid in ("not json", " " * (MAX_LOCATION_BYTES + 1), '{"latitude":91,"longitude":-74}'):
+            with self.subTest(invalid=invalid[:64]):
+                self.location.write_text(invalid)
+                self.assertIsNone(self.snapshot())
+                self.request.assert_not_called()
+
+    def test_missing_or_unrecognized_conditions_hide_weather(self):
+        self.location.write_text('{"latitude":40.5,"longitude":-74.5}')
+        self.request.side_effect = [
+            {"current": {"temperature_2m": 20, "weather_code": []}},
+            {"current_condition": [{"temp_C": "13", "weatherCode": "unknown"}]},
+        ]
         self.assertIsNone(self.snapshot())
 
-        self.write_report("home", self.home_location, 200, 17)
-        self.assertEqual(self.snapshot()["temperatureC"], 17)
 
-    def test_missing_future_expired_or_malformed_report_hides_weather(self):
-        self.assertIsNone(self.snapshot())
-        self.write_report("future", self.home_location, -10, 20)
-        self.write_report("expired", self.home_location, MAX_AGE + 1, 21)
-        (self.cache / "corrupt.json").write_text("not json")
-        self.assertIsNone(self.snapshot())
-
-    def test_named_location_without_coordinates_does_not_show_an_unrelated_report(self):
-        self.location.write_text('{"name":"Home"}')
-        self.write_report("other", self.other_location, 10, 5)
-        self.assertIsNone(self.snapshot())
+if __name__ == "__main__":
+    unittest.main()

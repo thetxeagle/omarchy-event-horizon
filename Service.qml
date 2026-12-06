@@ -116,7 +116,7 @@ Item {
   }
 
   Timer {
-    interval: 5 * 60 * 1000
+    interval: 15 * 60 * 1000
     repeat: true
     triggeredOnStart: true
     running: root.needsWeather
