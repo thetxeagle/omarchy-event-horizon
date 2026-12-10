@@ -19,6 +19,7 @@ Item {
   property string displayName: ""
   property string configuredDisplayName: ""
   property string avatarPath: ""
+  property var avatarCrop: null
   property string tagline: ""
   property var weatherSnapshot: null
   property bool passwordVisible: false
@@ -333,28 +334,19 @@ Item {
         width: parent.width
         spacing: 16 * root.unit
 
-        Item {
+        ProfileAvatar {
           id: avatarContainer
+          objectName: "lockAvatar"
           anchors.verticalCenter: parent.verticalCenter
           width: Math.min(92 * root.unit, parent.width * 0.26)
           height: width
-
-          Image {
-            id: avatar
-            objectName: "lockAvatar"
-            anchors.fill: parent
-            source: root.fileUrl(root.avatarPath || (root.homeDirectory ? root.homeDirectory + "/.face" : ""))
-            fillMode: Image.PreserveAspectCrop
-            sourceSize.width: 256
-            sourceSize.height: 256
-            asynchronous: true
-            clip: true
-            visible: status === Image.Ready
-          }
+          borderWidth: Math.max(1, Math.round(root.unit))
+          source: root.fileUrl(root.avatarPath || (root.homeDirectory ? root.homeDirectory + "/.face" : ""))
+          crop: root.avatarCrop
 
           Label {
             anchors.centerIn: parent
-            visible: avatar.status !== Image.Ready
+            visible: avatarContainer.status !== Image.Ready
             text: "󰀄"
             font.pixelSize: 26 * root.unit
           }

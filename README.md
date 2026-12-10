@@ -1,6 +1,6 @@
 # Omarchy Event Horizon
 
-A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the sign-in area. The borderless profile image sits beside the display name and password field, with unlock and fingerprint hints centered below. The square image area preserves transparency in the source image. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
+A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the sign-in area. The circular profile image has a theme-accented border and sits beside the display name and password field. Unlock and fingerprint hints are centered below. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
 
 ![Omarchy Event Horizon lock screen preview](preview.png)
 
@@ -41,7 +41,9 @@ install -Dm644 ~/.config/omarchy/plugins/thetxeagle.frosted-lock/event-horizon-s
   "${XDG_DATA_HOME:-$HOME/.local/share}/applications/event-horizon-settings.desktop"
 ```
 
-The panel saves your display name, local profile image, display timeout, and weather settings in `~/.config/omarchy/event-horizon.json` (or under `$XDG_CONFIG_HOME`). Blank settings fall back to `~/.displayName`, `~/.face`, and `~/.locktimer`. The default timeout is 120 seconds. Set it to `0` to keep the display on while the session stays locked.
+Choose a local image to open a circular preview. Drag to reposition it, adjust **Zoom**, and choose **Use crop**. Choose **Use original** to fit the full image into the circular avatar without adjusting its framing. Click **Save** to apply the selection. Event Horizon stores your crop settings and leaves the image file intact.
+
+The panel saves your display name, local profile image and crop settings, display timeout, and weather settings in `~/.config/omarchy/event-horizon.json` (or under `$XDG_CONFIG_HOME`). Blank settings fall back to `~/.displayName`, `~/.face`, and `~/.locktimer`. The default timeout is 120 seconds. Set it to `0` to keep the display on while the session stays locked.
 
 Weather is off by default. Select **Show weather on the lock screen**, then click **Save** to enable it. Enter a city or latitude and longitude to use a separate location. Leave it blank to follow Omarchy’s built-in Weather location. While the lock screen or preview is visible, Event Horizon may send the location to Open-Meteo or wttr.in using Python 3 and curl. Automatic location may use your IP address with geo.omarchy.org or wttr.in. The display follows the shell’s locale for temperature units and hides weather when a valid reading is unavailable.
 

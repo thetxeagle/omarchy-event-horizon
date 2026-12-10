@@ -1,14 +1,25 @@
 .pragma library
 
 var maximumTimeout = 2147483
+var maximumAvatarZoom = 4
+
+function normalizeAvatarCrop(crop) {
+  if (!crop || !Number.isFinite(crop.x) || !Number.isFinite(crop.y) || !Number.isFinite(crop.zoom)
+      || crop.x < 0 || crop.x > 1 || crop.y < 0 || crop.y > 1 || crop.zoom < 1 || crop.zoom > maximumAvatarZoom) {
+    return null
+  }
+  return { x: crop.x, y: crop.y, zoom: crop.zoom }
+}
 
 function normalize(value) {
   value = value && typeof value === "object" && !Array.isArray(value) ? value : {}
   const seconds = value.blankDelaySeconds
-  const avatar = typeof value.avatarPath === "string" ? value.avatarPath : ""
+  const path = typeof value.avatarPath === "string" ? value.avatarPath : ""
+  const avatar = path.startsWith("/") && !path.startsWith("//") && path.length <= 4096 ? path : ""
   return {
     displayName: typeof value.displayName === "string" ? value.displayName.slice(0, 80).trim() : "",
-    avatarPath: avatar.startsWith("/") && !avatar.startsWith("//") && avatar.length <= 4096 ? avatar : "",
+    avatarPath: avatar,
+    avatarCrop: avatar ? normalizeAvatarCrop(value.avatarCrop) : null,
     blankDelaySeconds: Number.isInteger(seconds) && seconds >= 0 && seconds <= maximumTimeout ? seconds : null,
     weatherEnabled: value.weatherEnabled === true,
     weatherLocation: typeof value.weatherLocation === "string" ? value.weatherLocation.slice(0, 256).trim() : ""

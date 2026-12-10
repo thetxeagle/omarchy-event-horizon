@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0] - 2026-12-10
+
+### Changed
+
+- Restore the circular profile picture and theme-accented border.
+
+### Added
+
+- Preview, pan, and zoom a circular crop when selecting a profile image, or use the original image.
+
 ## [1.3.2] - 2026-12-10
 
 ### Fixed

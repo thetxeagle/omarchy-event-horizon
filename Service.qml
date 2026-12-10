@@ -424,6 +424,7 @@ Item {
         weatherSnapshot: root.weatherSnapshot
         configuredDisplayName: config.values.displayName
         avatarPath: config.values.avatarPath
+        avatarCrop: config.values.avatarCrop
         fingerprintConfigured: root.fingerprintConfigured || root.immurokAvailable
         authenticatingPassword: root.authenticatingPassword
         failureMessage: root.failureMessage
@@ -456,6 +457,7 @@ Item {
       weatherSnapshot: root.weatherSnapshot
       configuredDisplayName: config.values.displayName
       avatarPath: config.values.avatarPath
+      avatarCrop: config.values.avatarCrop
       fingerprintConfigured: root.fingerprintConfigured || root.immurokAvailable
       authenticatingPassword: false
       failureMessage: ""

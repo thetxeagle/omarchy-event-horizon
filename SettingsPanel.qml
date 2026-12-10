@@ -13,6 +13,7 @@ Item {
   property var shell: null
   property bool opened: false
   property string selectedAvatar: ""
+  property var selectedAvatarCrop: null
   property string message: ""
   property bool failed: false
   readonly property string pluginId: "thetxeagle.frosted-lock"
@@ -28,6 +29,7 @@ Item {
   }
 
   function close() {
+    cropDialog.close()
     opened = false
   }
 
@@ -41,6 +43,7 @@ Item {
     const values = config.values
     displayName.text = values.displayName
     selectedAvatar = values.avatarPath
+    selectedAvatarCrop = values.avatarCrop
     timeout.text = values.blankDelaySeconds === null ? "" : String(values.blankDelaySeconds)
     weatherEnabled.checked = values.weatherEnabled
     weatherLocation.text = values.weatherLocation
@@ -53,12 +56,13 @@ Item {
     config.write({
       displayName: displayName.text,
       avatarPath: selectedAvatar,
+      avatarCrop: selectedAvatarCrop,
       blankDelaySeconds: timeout.text === "" ? null : Number(timeout.text),
       weatherEnabled: weatherEnabled.checked,
       weatherLocation: weatherLocation.text
     })
     // FileView writes synchronously and emits no signal for unchanged text.
-    if (!failed) message = strings.t("settings.saved")
+    if (!failed) message = settingsStrings.t("settings.saved")
   }
 
   SettingsFile {
@@ -66,18 +70,18 @@ Item {
     onReadyChanged: if (ready && root.opened) root.loadForm()
     onSaveFailed: {
       root.failed = true
-      root.message = strings.t("settings.saveFailed")
+      root.message = settingsStrings.t("settings.saveFailed")
     }
   }
 
   Commons.Translations {
-    id: strings
+    id: settingsStrings
     directory: Qt.resolvedUrl("i18n")
   }
 
   FloatingWindow {
     id: window
-    title: strings.t("settings.title")
+    title: settingsStrings.t("settings.title")
     visible: root.opened
     color: Commons.Color.popups.background
     implicitWidth: 568
@@ -88,11 +92,12 @@ Item {
 
     Shortcut {
       sequence: "Escape"
-      enabled: window.visible && !imagePicker.visible
+      enabled: window.visible && !imagePicker.visible && !cropDialog.visible
       onActivated: root.requestClose()
     }
 
     Control {
+      id: settingsSurface
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.horizontalCenter: parent.horizontalCenter
@@ -119,89 +124,90 @@ Item {
           width: formScroll.availableWidth
           spacing: 10
 
-          SectionTitle { text: strings.t("settings.profile") }
+          SectionTitle { text: settingsStrings.t("settings.profile") }
 
-          FieldLabel { text: strings.t("settings.displayName") }
+          FieldLabel { text: settingsStrings.t("settings.displayName") }
           SettingsField {
             id: displayName
             Layout.fillWidth: true
-            placeholderText: strings.t("settings.defaultName")
+            placeholderText: settingsStrings.t("settings.defaultName")
             maximumLength: 80
             selectByMouse: true
-            Accessible.name: strings.t("settings.displayName")
+            Accessible.name: settingsStrings.t("settings.displayName")
           }
 
-          FieldLabel { text: strings.t("settings.profileImage") }
+          FieldLabel { text: settingsStrings.t("settings.profileImage") }
           RowLayout {
             Layout.fillWidth: true
             spacing: 12
 
-            Image {
+            ProfileAvatar {
               Layout.preferredWidth: 46
               Layout.preferredHeight: 46
-              source: Settings.localFileUrl(root.selectedAvatar || root.home + "/.face")
-              sourceSize: Qt.size(96, 96)
-              fillMode: Image.PreserveAspectCrop
-              asynchronous: true
+              source: root.opened ? Settings.localFileUrl(root.selectedAvatar || root.home + "/.face") : ""
+              crop: root.selectedAvatarCrop
               visible: status === Image.Ready
             }
 
             FieldLabel {
               Layout.fillWidth: true
-              text: root.selectedAvatar ? root.selectedAvatar.split("/").pop() : strings.t("settings.defaultImage")
+              text: root.selectedAvatar ? root.selectedAvatar.split("/").pop() : settingsStrings.t("settings.defaultImage")
               elide: Text.ElideMiddle
             }
 
             SettingsButton {
-              text: strings.t("settings.chooseImage")
+              text: settingsStrings.t("settings.chooseImage")
               onClicked: imagePicker.open()
             }
 
             SettingsButton {
-              text: strings.t("settings.reset")
+              text: settingsStrings.t("settings.reset")
               enabled: root.selectedAvatar !== ""
-              onClicked: root.selectedAvatar = ""
+              onClicked: {
+                root.selectedAvatar = ""
+                root.selectedAvatarCrop = null
+              }
             }
           }
 
-          SectionTitle { text: strings.t("settings.weather") }
+          SectionTitle { text: settingsStrings.t("settings.weather") }
           Basic.CheckBox {
             id: weatherEnabled
-            text: strings.t("settings.enableWeather")
+            text: settingsStrings.t("settings.enableWeather")
           }
 
           FieldLabel {
             Layout.fillWidth: true
-            text: strings.t("settings.weatherPrivacy")
+            text: settingsStrings.t("settings.weatherPrivacy")
             wrapMode: Text.WordWrap
           }
 
-          FieldLabel { text: strings.t("settings.weatherLocation") }
+          FieldLabel { text: settingsStrings.t("settings.weatherLocation") }
           SettingsField {
             id: weatherLocation
             Layout.fillWidth: true
             enabled: weatherEnabled.checked
-            placeholderText: strings.t("settings.omarchyLocation")
+            placeholderText: settingsStrings.t("settings.omarchyLocation")
             maximumLength: 256
             selectByMouse: true
-            Accessible.name: strings.t("settings.weatherLocation")
+            Accessible.name: settingsStrings.t("settings.weatherLocation")
           }
 
-          SectionTitle { text: strings.t("settings.display") }
-          FieldLabel { text: strings.t("settings.timeout") }
+          SectionTitle { text: settingsStrings.t("settings.display") }
+          FieldLabel { text: settingsStrings.t("settings.timeout") }
           SettingsField {
             id: timeout
             Layout.fillWidth: true
-            placeholderText: strings.t("settings.defaultTimeout")
+            placeholderText: settingsStrings.t("settings.defaultTimeout")
             maximumLength: 7
             inputMethodHints: Qt.ImhDigitsOnly
             validator: IntValidator { bottom: 0; top: Settings.maximumTimeout }
-            Accessible.name: strings.t("settings.timeout")
+            Accessible.name: settingsStrings.t("settings.timeout")
           }
 
           FieldLabel {
             Layout.fillWidth: true
-            text: strings.t("settings.timeoutHint")
+            text: settingsStrings.t("settings.timeoutHint")
             wrapMode: Text.WordWrap
           }
         }
@@ -221,12 +227,12 @@ Item {
         }
 
         SettingsButton {
-          text: strings.t("settings.close")
+          text: settingsStrings.t("settings.close")
           onClicked: root.requestClose()
         }
 
         SettingsButton {
-          text: strings.t("settings.save")
+          text: settingsStrings.t("settings.save")
           highlighted: true
           enabled: config.ready && (timeout.text === "" || timeout.acceptableInput)
           onClicked: root.save()
@@ -234,16 +240,26 @@ Item {
       }
     }
 
+    AvatarCropDialog {
+      id: cropDialog
+      parent: settingsSurface.Overlay.overlay || settingsSurface
+      strings: settingsStrings
+      onImageSelected: function(path, crop) {
+        root.selectedAvatar = path
+        root.selectedAvatarCrop = crop
+      }
+    }
+
     FileDialog {
       id: imagePicker
-      title: strings.t("settings.chooseImage")
+      title: settingsStrings.t("settings.chooseImage")
       fileMode: FileDialog.OpenFile
-      nameFilters: [strings.t("settings.imageFilter")]
+      nameFilters: [settingsStrings.t("settings.imageFilter")]
       currentFolder: Settings.localFileUrl(root.home)
       options: FileDialog.DontUseNativeDialog
       onAccepted: {
         const path = Settings.localImagePath(selectedFile)
-        if (path) root.selectedAvatar = path
+        if (path) Qt.callLater(cropDialog.choose, path)
       }
     }
   }
