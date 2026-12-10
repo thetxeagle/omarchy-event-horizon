@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.2] - 2026-12-10
+
+### Fixed
+
+- Preserve transparent profile image corners by removing the square background and border.
+
 ## [1.3.1] - 2026-12-10
 
 ### Changed

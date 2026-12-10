@@ -333,20 +333,16 @@ Item {
         width: parent.width
         spacing: 16 * root.unit
 
-        Rectangle {
-          id: avatarFrame
+        Item {
+          id: avatarContainer
           anchors.verticalCenter: parent.verticalCenter
           width: Math.min(92 * root.unit, parent.width * 0.26)
           height: width
-          color: Commons.Color.background
-          border.width: Math.max(1, Math.round(root.unit))
-          border.color: Qt.alpha(root.accent, 0.65)
 
           Image {
             id: avatar
             objectName: "lockAvatar"
             anchors.fill: parent
-            anchors.margins: 3 * root.unit
             source: root.fileUrl(root.avatarPath || (root.homeDirectory ? root.homeDirectory + "/.face" : ""))
             fillMode: Image.PreserveAspectCrop
             sourceSize.width: 256
@@ -365,7 +361,7 @@ Item {
         }
 
         Column {
-          width: parent.width - avatarFrame.width - parent.spacing
+          width: parent.width - avatarContainer.width - parent.spacing
           spacing: 8 * root.unit
 
           Label {
