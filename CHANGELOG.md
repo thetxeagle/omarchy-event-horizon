@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1] - 2026-12-10
+
+### Changed
+
+- Put the square profile picture beside the display name and password field, and scale long names to fit the available width.
+- Center the keyboard and fingerprint hints below the sign-in fields with space between them.
+
 ## [1.3.0] - 2026-12-10
 
 ### Changed

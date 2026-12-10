@@ -331,11 +331,12 @@ Item {
 
       Row {
         width: parent.width
-        spacing: 15 * root.unit
+        spacing: 16 * root.unit
 
         Rectangle {
           id: avatarFrame
-          width: 60 * root.unit
+          anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(92 * root.unit, parent.width * 0.26)
           height: width
           color: Commons.Color.background
           border.width: Math.max(1, Math.round(root.unit))
@@ -363,145 +364,155 @@ Item {
           }
         }
 
-        Label {
-          anchors.verticalCenter: parent.verticalCenter
+        Column {
           width: parent.width - avatarFrame.width - parent.spacing
-          text: root.configuredDisplayName || root.displayName || root.username
-          font.pixelSize: 25 * root.unit
-          font.weight: Font.DemiBold
-          elide: Text.ElideRight
+          spacing: 8 * root.unit
+
+          Label {
+            width: parent.width
+            height: 34 * root.unit
+            verticalAlignment: Text.AlignVCenter
+            text: root.configuredDisplayName || root.displayName || root.username
+            font.pixelSize: 29 * root.unit
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: Math.max(1, Math.round(13 * root.unit))
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+          }
+
+          Rectangle {
+            id: field
+            width: parent.width
+            height: 50 * root.unit
+            radius: 9 * root.unit
+            color: Qt.tint(Commons.Color.background, Qt.alpha(root.accent, 0.14))
+            border.width: Math.max(1, Math.round(root.unit))
+            border.color: root.outline
+
+            RectangularGlow {
+              anchors.fill: parent
+              z: -1
+              glowRadius: 16 * root.unit
+              spread: 0.18
+              cornerRadius: field.radius + glowRadius
+              color: root.errorColor
+              opacity: root.errorState ? 0.65 : 0
+              visible: opacity > 0
+
+              Behavior on opacity {
+                NumberAnimation { duration: Commons.Style.duration(160); easing.type: Easing.OutCubic }
+              }
+            }
+
+            TextInput {
+              id: passwordInput
+              anchors.fill: parent
+              anchors.leftMargin: 12 * root.unit
+              anchors.rightMargin: 38 * root.unit
+              clip: true
+              enabled: root.inputEnabled && !root.authenticatingPassword
+              echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
+              passwordCharacter: passwordMarkFont.status === FontLoader.Ready ? "\uE000" : "\u25CF"
+              passwordMaskDelay: 0
+              inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+              color: Commons.Color.lock.text
+              selectionColor: Commons.Color.lock.selection
+              selectedTextColor: Commons.Color.lock.text
+              font.family: !root.passwordVisible && passwordMarkFont.status === FontLoader.Ready
+                ? passwordMarkFont.name
+                : Commons.Style.font.family
+              font.pixelSize: 15 * root.unit
+              verticalAlignment: TextInput.AlignVCenter
+              Accessible.name: strings.t("enterPassword")
+
+              onTextEdited: {
+                root.passwordTextEdited(text)
+                if (root.errorState && text.length > 0)
+                  root.clearFailureRequested()
+              }
+
+              onAccepted: {
+                const submitted = text
+                if (submitted.length > 0) {
+                  root.passwordTextEdited("")
+                  root.submitPassword(submitted)
+                }
+              }
+
+              Keys.onPressed: function(event) {
+                root.wakeRequested()
+                if (event.key === Qt.Key_Escape ||
+                    (event.key === Qt.Key_U && (event.modifiers & Qt.ControlModifier))) {
+                  root.passwordTextEdited("")
+                  event.accepted = true
+                }
+              }
+            }
+
+            Label {
+              anchors.fill: passwordInput
+              verticalAlignment: Text.AlignVCenter
+              visible: passwordInput.text.length === 0
+              text: root.authenticatingPassword ? strings.t("checking")
+                : root.errorState ? root.failureMessage : strings.t("enterPassword")
+              color: root.errorState ? Commons.Color.lock.text : Commons.Color.lock.placeholder
+              font.pixelSize: 15 * root.unit
+              elide: Text.ElideRight
+            }
+
+            Label {
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              width: 38 * root.unit
+              height: parent.height
+              horizontalAlignment: Text.AlignHCenter
+              verticalAlignment: Text.AlignVCenter
+              text: root.passwordVisible ? "󰈈" : "󰈉"
+              color: Commons.Color.lock.placeholder
+              font.pixelSize: 17 * root.unit
+              Accessible.role: Accessible.Button
+              Accessible.name: root.passwordVisible ? strings.t("hidePassword") : strings.t("showPassword")
+              Accessible.onPressAction: reveal.toggle()
+
+              MouseArea {
+                id: reveal
+                anchors.fill: parent
+                enabled: passwordInput.enabled
+                cursorShape: Qt.PointingHandCursor
+                onClicked: toggle()
+
+                function toggle() {
+                  if (!enabled) return
+                  root.passwordVisible = !root.passwordVisible
+                  root.wakeRequested()
+                  root.forcePasswordFocus()
+                }
+              }
+            }
+          }
         }
       }
 
       Column {
         width: parent.width
-        spacing: 7 * root.unit
-
-        Rectangle {
-          id: field
-          width: parent.width
-          height: 50 * root.unit
-          radius: 9 * root.unit
-          color: Qt.tint(Commons.Color.background, Qt.alpha(root.accent, 0.14))
-          border.width: Math.max(1, Math.round(root.unit))
-          border.color: root.outline
-
-          RectangularGlow {
-            anchors.fill: parent
-            z: -1
-            glowRadius: 16 * root.unit
-            spread: 0.18
-            cornerRadius: field.radius + glowRadius
-            color: root.errorColor
-            opacity: root.errorState ? 0.65 : 0
-            visible: opacity > 0
-
-            Behavior on opacity {
-              NumberAnimation { duration: Commons.Style.duration(160); easing.type: Easing.OutCubic }
-            }
-          }
-
-          TextInput {
-            id: passwordInput
-            anchors.fill: parent
-            anchors.leftMargin: 12 * root.unit
-            anchors.rightMargin: 38 * root.unit
-            clip: true
-            enabled: root.inputEnabled && !root.authenticatingPassword
-            echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
-            passwordCharacter: passwordMarkFont.status === FontLoader.Ready ? "\uE000" : "\u25CF"
-            passwordMaskDelay: 0
-            inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-            color: Commons.Color.lock.text
-            selectionColor: Commons.Color.lock.selection
-            selectedTextColor: Commons.Color.lock.text
-            font.family: !root.passwordVisible && passwordMarkFont.status === FontLoader.Ready
-              ? passwordMarkFont.name
-              : Commons.Style.font.family
-            font.pixelSize: 15 * root.unit
-            verticalAlignment: TextInput.AlignVCenter
-            Accessible.name: strings.t("enterPassword")
-
-            onTextEdited: {
-              root.passwordTextEdited(text)
-              if (root.errorState && text.length > 0)
-                root.clearFailureRequested()
-            }
-
-            onAccepted: {
-              const submitted = text
-              if (submitted.length > 0) {
-                root.passwordTextEdited("")
-                root.submitPassword(submitted)
-              }
-            }
-
-            Keys.onPressed: function(event) {
-              root.wakeRequested()
-              if (event.key === Qt.Key_Escape ||
-                  (event.key === Qt.Key_U && (event.modifiers & Qt.ControlModifier))) {
-                root.passwordTextEdited("")
-                event.accepted = true
-              }
-            }
-          }
-
-          Label {
-            anchors.fill: passwordInput
-            verticalAlignment: Text.AlignVCenter
-            visible: passwordInput.text.length === 0
-            text: root.authenticatingPassword ? strings.t("checking")
-              : root.errorState ? root.failureMessage : strings.t("enterPassword")
-            color: root.errorState ? Commons.Color.lock.text : Commons.Color.lock.placeholder
-            font.pixelSize: 15 * root.unit
-            elide: Text.ElideRight
-          }
-
-          Label {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: 38 * root.unit
-            height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-            text: root.passwordVisible ? "󰈈" : "󰈉"
-            color: Commons.Color.lock.placeholder
-            font.pixelSize: 17 * root.unit
-            Accessible.role: Accessible.Button
-            Accessible.name: root.passwordVisible ? strings.t("hidePassword") : strings.t("showPassword")
-            Accessible.onPressAction: reveal.toggle()
-
-            MouseArea {
-              id: reveal
-              anchors.fill: parent
-              enabled: passwordInput.enabled
-              cursorShape: Qt.PointingHandCursor
-              onClicked: toggle()
-
-              function toggle() {
-                if (!enabled) return
-                root.passwordVisible = !root.passwordVisible
-                root.wakeRequested()
-                root.forcePasswordFocus()
-              }
-            }
-          }
-        }
+        spacing: 10 * root.unit
 
         Label {
           width: parent.width
+          horizontalAlignment: Text.AlignHCenter
           text: strings.t("keyboardHint")
           color: Commons.Color.lock.placeholder
           font.pixelSize: 13 * root.unit
-          elide: Text.ElideRight
+          wrapMode: Text.Wrap
         }
 
         Label {
           width: parent.width
           visible: root.fingerprintConfigured
+          horizontalAlignment: Text.AlignHCenter
           text: "󰈷  " + strings.t("fingerprintAvailable")
           font.pixelSize: 14 * root.unit
-          elide: Text.ElideRight
+          wrapMode: Text.Wrap
         }
       }
     }

@@ -1,6 +1,6 @@
 # Omarchy Event Horizon
 
-A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the square profile picture. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
+A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the sign-in area. The square profile picture sits beside the display name and password field, with unlock and fingerprint hints centered below. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
 
 ![Omarchy Event Horizon lock screen preview](preview.png)
 
