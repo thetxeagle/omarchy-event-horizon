@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0] - 2026-12-10
+
+### Changed
+
+- Center a larger Omarchy logo above the profile and remove the Session Locked label.
+- Use a square profile picture and miniature Omarchy marks for hidden password characters.
+
 ## [1.2.1] - 2026-12-06
 
 ### Fixed

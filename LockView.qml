@@ -26,13 +26,14 @@ Item {
   readonly property string homeDirectory: Quickshell.env("HOME")
   readonly property string username: Quickshell.env("USER") || Quickshell.env("LOGNAME") || ""
   readonly property real shortEdge: Math.min(width, height)
-  readonly property real unit: Math.min(2, Math.max(0.68, shortEdge / 1080), width / 370, height / 450)
+  readonly property bool splitLayout: width >= 1.25 * height
+  readonly property real unit: Math.min(2, Math.max(0.68, shortEdge / 1080), width / 370,
+                                       height / (splitLayout ? 450 : 560))
   readonly property bool errorState: failureMessage.length > 0
   readonly property color errorColor: "#ff4057"
   readonly property color accent: Commons.Color.accent
   readonly property color outline: errorState ? errorColor : accent
   readonly property real cardRadius: 24 * unit
-  readonly property bool splitLayout: width >= 1.25 * height
   readonly property real screenInset: 28 * unit
   readonly property var formatLocale: Qt.locale(Commons.I18n.formatLocale)
 
@@ -75,6 +76,11 @@ Item {
   Commons.Translations {
     id: strings
     directory: Qt.resolvedUrl("i18n")
+  }
+
+  FontLoader {
+    id: passwordMarkFont
+    source: Qt.resolvedUrl("assets/omarchy-password-mark.ttf")
   }
 
   SystemClock {
@@ -294,46 +300,32 @@ Item {
       width: parent.width - 62 * root.unit
       spacing: 28 * root.unit
 
-      Row {
-        width: parent.width
-        spacing: 13 * root.unit
+      Item {
+        id: logo
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: 96 * root.unit
+        height: width
 
-        Item {
-          id: logo
-          width: 32 * root.unit
-          height: width
-
-          Image {
-            id: logoMask
-            anchors.fill: parent
-            source: Qt.resolvedUrl("assets/omarchy-logo.svg")
-            sourceSize: Qt.size(Math.ceil(logo.width * Screen.devicePixelRatio),
-                                Math.ceil(logo.height * Screen.devicePixelRatio))
-            visible: false
-          }
-
-          Rectangle {
-            id: logoTint
-            anchors.fill: parent
-            color: root.accent
-            visible: false
-          }
-
-          OpacityMask {
-            anchors.fill: parent
-            source: logoTint
-            maskSource: logoMask
-          }
+        Image {
+          id: logoMask
+          anchors.fill: parent
+          source: Qt.resolvedUrl("assets/omarchy-logo.svg")
+          sourceSize: Qt.size(Math.ceil(logo.width * Screen.devicePixelRatio),
+                              Math.ceil(logo.height * Screen.devicePixelRatio))
+          visible: false
         }
 
-        Label {
-          anchors.verticalCenter: parent.verticalCenter
-          width: parent.width - logo.width - parent.spacing
-          text: strings.t("sessionLocked")
-          font.pixelSize: 13 * root.unit
-          font.letterSpacing: 1.2 * root.unit
-          font.weight: Font.DemiBold
-          elide: Text.ElideRight
+        Rectangle {
+          id: logoTint
+          anchors.fill: parent
+          color: root.accent
+          visible: false
+        }
+
+        OpacityMask {
+          anchors.fill: parent
+          source: logoTint
+          maskSource: logoMask
         }
       }
 
@@ -345,7 +337,6 @@ Item {
           id: avatarFrame
           width: 60 * root.unit
           height: width
-          radius: width / 2
           color: Commons.Color.background
           border.width: Math.max(1, Math.round(root.unit))
           border.color: Qt.alpha(root.accent, 0.65)
@@ -360,19 +351,8 @@ Item {
             sourceSize.width: 256
             sourceSize.height: 256
             asynchronous: true
-            visible: false
-          }
-
-          OpacityMask {
-            anchors.fill: avatar
-            source: avatar
-            maskSource: Rectangle {
-              width: avatar.width
-              height: avatar.height
-              radius: width / 2
-              antialiasing: true
-            }
-            visible: avatar.status === Image.Ready
+            clip: true
+            visible: status === Image.Ready
           }
 
           Label {
@@ -429,12 +409,15 @@ Item {
             clip: true
             enabled: root.inputEnabled && !root.authenticatingPassword
             echoMode: root.passwordVisible ? TextInput.Normal : TextInput.Password
+            passwordCharacter: passwordMarkFont.status === FontLoader.Ready ? "\uE000" : "\u25CF"
             passwordMaskDelay: 0
             inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
             color: Commons.Color.lock.text
             selectionColor: Commons.Color.lock.selection
             selectedTextColor: Commons.Color.lock.text
-            font.family: Commons.Style.font.family
+            font.family: !root.passwordVisible && passwordMarkFont.status === FontLoader.Ready
+              ? passwordMarkFont.name
+              : Commons.Style.font.family
             font.pixelSize: 15 * root.unit
             verticalAlignment: TextInput.AlignVCenter
             Accessible.name: strings.t("enterPassword")

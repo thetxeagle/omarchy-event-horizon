@@ -1,12 +1,12 @@
 # Omarchy Event Horizon
 
-A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. The Omarchy mark and password field follow the theme accent. A rejected password lights the field and panel outline red.
+A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the square profile picture. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
 
 ![Omarchy Event Horizon lock screen preview](preview.png)
 
 [Portrait screenshot](screenshots/portrait.webp) · [Rejected-password screenshot](screenshots/password-rejected.webp)
 
-The screenshots show the Quickshell plugin with sample weather and an AI-generated black-hole wallpaper. Event Horizon uses your active wallpaper.
+The screenshots show the Quickshell plugin with a sample profile, weather, and wallpaper. Event Horizon uses your active wallpaper.
 
 ## Install
 
