@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0] - 2026-12-10
+
+### Added
+
+- Show when fingerprint authentication is waiting, needs another scan, or has accepted a scan. IK-1 rejection feedback requires the updated optional helper.
+
+### Fixed
+
+- Use the theme accent for enabled primary buttons in Settings and the profile crop dialog.
+
 ## [1.4.0] - 2026-12-10
 
 ### Changed

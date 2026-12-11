@@ -14,6 +14,7 @@ OWNER_FILE = Path("/var/lib/immurok/owner")
 DAEMON_SOCKET = "/run/immurok/pam.sock"
 PEER_CREDENTIALS = struct.Struct("iii")
 REPLY = b"OK:AUTHENTICATED\n"
+DAEMON_RESULTS = {REPLY: b"authenticated\n", b"DENY:FP_DENIED\n": b"retry\n"}
 TIMEOUT = 37
 
 
@@ -40,52 +41,55 @@ def is_owner(uid, daemon_uid):
         os.close(directory)
 
 
-def has_authenticated(client, daemon):
-    # Require the complete exact reply. Any client input, EOF, timeout,
-    # software pre-authorization, or other daemon reply fails closed.
+def read_result(client, daemon):
+    # Only complete, recognized replies may be reported to the client.
     deadline = time.monotonic() + TIMEOUT
     response = bytearray()
     while len(response) < len(REPLY):
         readable, _, _ = select.select((client, daemon), (), (), max(0, deadline - time.monotonic()))
         if client in readable or daemon not in readable:
-            return False
+            return None
         chunk = daemon.recv(len(REPLY) + 1)
         if not chunk:
-            return False
+            return None
         response.extend(chunk)
-        if not REPLY.startswith(response):
-            return False
-    return response == REPLY
+        result = DAEMON_RESULTS.get(bytes(response))
+        if result:
+            return result
+        if not any(reply.startswith(response) for reply in DAEMON_RESULTS):
+            return None
+    return None
 
 
 def authenticate(client):
     uid = peer_uid(client)
     daemon_uid = pwd.getpwnam("immurok").pw_uid
     if uid == 0 or not is_owner(uid, daemon_uid):
-        return False
+        return None
 
     username = pwd.getpwuid(uid).pw_name
     if not re.fullmatch(r"[A-Za-z0-9_.@-]+", username) or len(username) > 100:
-        return False
+        return None
 
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as daemon:
         daemon.settimeout(2)
         daemon.connect(DAEMON_SOCKET)
         if peer_uid(daemon) != daemon_uid or select.select((client,), (), (), 0)[0]:
-            return False
+            return None
         # Immurok 0.9.4 routes service names containing "login" through
         # Screen unlock. This distinct service cannot use its login pre-auth.
         daemon.sendall(f"AUTH:{username}:event-horizon-lock-login\n".encode())
-        return has_authenticated(client, daemon)
+        return read_result(client, daemon)
 
 
 def main():
     # systemd passes a newly accepted local connection as stdin to each unit.
     with socket.socket(fileno=0) as client:
         try:
-            if authenticate(client):
+            result = authenticate(client)
+            if result:
                 client.settimeout(1)
-                client.sendall(b"authenticated\n")
+                client.sendall(result)
         except (KeyError, OSError):
             # Missing or disconnected hardware leaves password and fprintd in use.
             return

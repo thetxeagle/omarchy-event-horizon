@@ -11,6 +11,7 @@ Item {
   property string backgroundPath: ""
   property int backgroundVersion: 0
   property bool fingerprintConfigured: false
+  property string fingerprintStatus: "available"
   property bool authenticatingPassword: false
   property string failureMessage: ""
   property bool inputEnabled: true
@@ -498,7 +499,10 @@ Item {
           width: parent.width
           visible: root.fingerprintConfigured
           horizontalAlignment: Text.AlignHCenter
-          text: "󰈷  " + strings.t("fingerprintAvailable")
+          text: (root.fingerprintStatus === "accepted" ? "✓  " : "󰈷  ")
+            + strings.t("fingerprint." + root.fingerprintStatus)
+          color: root.fingerprintStatus === "retry" ? root.errorColor
+            : root.fingerprintStatus === "accepted" ? root.accent : Commons.Color.lock.text
           font.pixelSize: 14 * root.unit
           wrapMode: Text.Wrap
         }

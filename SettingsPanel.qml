@@ -155,12 +155,12 @@ Item {
               elide: Text.ElideMiddle
             }
 
-            SettingsButton {
+            SettingsActionButton {
               text: settingsStrings.t("settings.chooseImage")
               onClicked: imagePicker.open()
             }
 
-            SettingsButton {
+            SettingsActionButton {
               text: settingsStrings.t("settings.reset")
               enabled: root.selectedAvatar !== ""
               onClicked: {
@@ -226,12 +226,12 @@ Item {
           wrapMode: Text.WordWrap
         }
 
-        SettingsButton {
+        SettingsActionButton {
           text: settingsStrings.t("settings.close")
           onClicked: root.requestClose()
         }
 
-        SettingsButton {
+        SettingsActionButton {
           text: settingsStrings.t("settings.save")
           highlighted: true
           enabled: config.ready && (timeout.text === "" || timeout.acceptableInput)
@@ -267,19 +267,6 @@ Item {
   component SettingsField: Basic.TextField {
     implicitHeight: 34
     leftPadding: 10
-  }
-
-  component SettingsButton: Basic.Button {
-    implicitHeight: 32
-    leftPadding: 12
-    rightPadding: 12
-    contentItem: Label {
-      textFormat: Text.PlainText
-      text: parent.text
-      color: parent.highlighted && parent.enabled ? Commons.Color.background : Commons.Color.popups.text
-      horizontalAlignment: Text.AlignHCenter
-      verticalAlignment: Text.AlignVCenter
-    }
   }
 
   component FieldLabel: Label {

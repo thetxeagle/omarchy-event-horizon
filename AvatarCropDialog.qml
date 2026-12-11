@@ -149,30 +149,20 @@ Basic.Dialog {
       layoutDirection: Qt.RightToLeft
       spacing: 8
 
-      Basic.Button {
-        id: useCrop
+      SettingsActionButton {
         text: root.strings.t("settings.useCrop")
-        highlighted: enabled
+        highlighted: true
         enabled: preview.status === Image.Ready
         onClicked: root.select(preview.crop)
-
-        contentItem: Label {
-          text: useCrop.text
-          font: useCrop.font
-          textFormat: Text.PlainText
-          color: useCrop.enabled ? Commons.Color.background : Commons.Color.popups.text
-          horizontalAlignment: Text.AlignHCenter
-          verticalAlignment: Text.AlignVCenter
-        }
       }
 
-      Basic.Button {
+      SettingsActionButton {
         text: root.strings.t("settings.useOriginal")
         enabled: preview.status === Image.Ready
         onClicked: root.select(null)
       }
 
-      Basic.Button {
+      SettingsActionButton {
         text: root.strings.t("settings.cancelCrop")
         onClicked: root.close()
       }

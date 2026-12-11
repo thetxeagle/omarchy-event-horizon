@@ -54,7 +54,7 @@ Weather is off by default. Select **Show weather on the lock screen**, then clic
 
 ## Fingerprint readers
 
-Fingerprint unlock is enabled when Event Horizon detects an enrolled fprintd reader or the configured Immurok service.
+Fingerprint unlock is enabled when Event Horizon detects an enrolled fprintd reader or the configured Immurok service. The lockscreen shows when it is waiting, asks you to retry when the reader rejects a scan, and briefly confirms a match before unlocking.
 
 - **fprintd-compatible readers** use Omarchy’s fingerprint PAM configuration after enrollment. For specific models, see the [libfprint device list](https://fprint.freedesktop.org/supported-devices.html). Driver availability depends on the installed libfprint version.
 - **Immurok IK-1** uses the Immurok Linux companion and Event Horizon’s own fingerprint service.
@@ -63,20 +63,20 @@ To report a fingerprint problem or request support for a new reader, [open an is
 
 ### Optional Immurok IK-1 unlock
 
-Event Horizon installs and runs independently of Oligarchy. The IK-1 setup is optional and uses the Immurok Linux companion. Password and fprintd unlock are part of the regular installation.
+Event Horizon installs and runs independently of Oligarchy. The IK-1 setup is optional and uses the Immurok Linux companion. Password and fprintd unlock are part of the regular installation. Existing IK-1 users can update the helper below for rejection feedback.
 
 1. Pair the IK-1, enroll a fingerprint, and enable **Screen unlock** in the Immurok Linux companion.
-2. Download `event-horizon-immurok-v1.1.1.tar.gz` from the [v1.1.1 release](https://github.com/thetxeagle/omarchy-event-horizon/releases/tag/v1.1.1) into your Downloads folder.
+2. Download `event-horizon-immurok-v1.5.0.tar.gz` from the [v1.5.0 release](https://github.com/thetxeagle/omarchy-event-horizon/releases/tag/v1.5.0) into your Downloads folder.
 3. Run the following in a desktop terminal. It checks the release checksum in root-owned staging before installing the service.
 
 ```bash
-sudo /usr/bin/bash -s -- "$HOME/Downloads/event-horizon-immurok-v1.1.1.tar.gz" <<'INSTALL_IMMUROK'
+sudo /usr/bin/bash -s -- "$HOME/Downloads/event-horizon-immurok-v1.5.0.tar.gz" <<'INSTALL_IMMUROK'
 set -euo pipefail
 umask 077
 stage=$(/usr/bin/mktemp -d /run/event-horizon-immurok.XXXXXXXX)
 trap '/usr/bin/rm -rf -- "$stage"' EXIT
 /usr/bin/install -m 0600 -- "$1" "$stage/release.tar.gz"
-printf '%s  %s\n' '66c91d5482b3313cb376e4a3e45044465b57b9ab43ee1ef08db72fcda71ebdb5' "$stage/release.tar.gz" | /usr/bin/sha256sum --check --status || {
+printf '%s  %s\n' '8ef02ecd728a8b0130f32db9ecaf5a7221859c3b4ad028264dfb63ce27cfa07b' "$stage/release.tar.gz" | /usr/bin/sha256sum --check --status || {
   printf '%s\n' 'The Event Horizon release checksum did not match.' >&2
   exit 1
 }

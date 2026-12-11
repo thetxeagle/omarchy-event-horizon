@@ -66,22 +66,27 @@ class ImmurokTests(unittest.TestCase):
     def test_authenticates_the_kernel_identified_owner(self):
         approved, received = self.relay([b"OK:AUTH", b"ENTICATED\n"])
         username = pwd.getpwuid(self.uid).pw_name
-        self.assertTrue(approved)
+        self.assertEqual(approved, b"authenticated\n")
         self.assertEqual(received, [f"AUTH:{username}:event-horizon-lock-login\n".encode()])
 
     def test_software_pre_auth_and_partial_results_are_rejected(self):
-        for reply in (b"OK:PRE_AUTH\n", b"OK:AUTHENTICATED", b"DENY:FP_DENIED\n", b""):
+        for reply in (b"OK:PRE_AUTH\n", b"OK:AUTHENTICATED", b"DENY:FP_DENIED", b"DENY:NOT_AUTHORIZED\n", b""):
             with self.subTest(reply=reply):
-                self.assertFalse(self.relay([reply])[0])
+                self.assertIsNone(self.relay([reply])[0])
+
+    @unittest.skipIf(os.getuid() == 0, "The desktop authentication client must be unprivileged")
+    def test_explicit_rejection_reports_retry(self):
+        result, _ = self.relay([b"DENY:FP_", b"DENIED\n"])
+        self.assertEqual(result, b"retry\n")
 
     def test_canceled_lock_cannot_start_a_challenge(self):
         approved, received = self.relay([auth.REPLY], canceled=True)
-        self.assertFalse(approved)
+        self.assertIsNone(approved)
         self.assertTrue(all(reply == b"" for reply in received))
 
     def test_rejects_a_daemon_with_different_credentials(self):
         approved, received = self.relay([auth.REPLY], daemon_uid=self.uid + 1)
-        self.assertFalse(approved)
+        self.assertIsNone(approved)
         self.assertTrue(all(reply == b"" for reply in received))
 
     def test_requires_a_matching_protected_owner(self):

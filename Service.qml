@@ -23,6 +23,9 @@ Item {
   property bool pendingSessionLock: false
   property bool authenticatingPassword: false
   property bool fingerprintAuthenticating: false
+  property string fingerprintFeedback: ""
+  readonly property string fingerprintStatus: fingerprintFeedback
+    || (fingerprintAuthenticating || immurokSocket.connected ? "waiting" : "available")
   property bool passwordPamConfigured: false
   property bool fingerprintConfigured: false
   property bool immurokAvailable: false
@@ -175,6 +178,9 @@ Item {
     failedAttempts = 0
     authenticatingPassword = false
     fingerprintAuthenticating = false
+    fingerprintFeedback = ""
+    fingerprintFeedbackTimer.stop()
+    fingerprintUnlockTimer.stop()
     fingerprintRetryTimer.stop()
     immurokRetryTimer.stop()
     immurokSocket.connected = false
@@ -282,7 +288,7 @@ Item {
 
   function submitPassword(value) {
     var password = String(value || "")
-    if (!lockRequested || authenticatingPassword || password.length === 0) return
+    if (!lockRequested || authenticatingPassword || fingerprintUnlockTimer.running || password.length === 0) return
 
     runWake()
     pendingPassword = password
@@ -315,7 +321,7 @@ Item {
 
   function startFingerprint() {
     if (!lockRequested || !sessionLock.secure || !fingerprintConfigured) return
-    if (fingerprintPam.active || fingerprintAuthenticating) return
+    if (fingerprintPam.active || fingerprintAuthenticating || fingerprintUnlockTimer.running) return
 
     fingerprintAuthenticating = true
     if (!fingerprintPam.start()) {
@@ -323,14 +329,42 @@ Item {
     }
   }
 
+  function showFingerprintRetry() {
+    if (!lockRequested || !sessionLock.secure || fingerprintUnlockTimer.running) return
+    fingerprintFeedback = "retry"
+    fingerprintFeedbackTimer.restart()
+  }
+
+  function confirmFingerprint() {
+    if (!lockRequested || !sessionLock.secure || fingerprintUnlockTimer.running) return
+    fingerprintFeedbackTimer.stop()
+    fingerprintFeedback = "accepted"
+    fingerprintUnlockTimer.start()
+  }
+
   function handleFingerprintFinished(result) {
     fingerprintAuthenticating = false
 
     if (!lockRequested) return
     if (result === PamResult.Success) {
-      finishUnlock()
+      confirmFingerprint()
     } else if (fingerprintConfigured) {
+      if (result === PamResult.Failed || result === PamResult.MaxTries) showFingerprintRetry()
       fingerprintRetryTimer.restart()
+    }
+  }
+
+  Timer {
+    id: fingerprintFeedbackTimer
+    interval: 1800
+    onTriggered: root.fingerprintFeedback = ""
+  }
+
+  Timer {
+    id: fingerprintUnlockTimer
+    interval: 350
+    onTriggered: {
+      if (root.lockRequested && sessionLock.secure) root.finishUnlock()
     }
   }
 
@@ -344,9 +378,13 @@ Item {
   }
 
   function acceptImmurokResult(line) {
-    if (line !== "authenticated" || !canTryImmurok || !immurokSocket.connected) return
-    logEvent("immurok-authenticated")
-    finishUnlock()
+    if (!canTryImmurok || !immurokSocket.connected) return
+    if (line === "retry") {
+      showFingerprintRetry()
+    } else if (line === "authenticated") {
+      logEvent("immurok-authenticated")
+      confirmFingerprint()
+    }
   }
 
   Socket {
@@ -426,6 +464,7 @@ Item {
         avatarPath: config.values.avatarPath
         avatarCrop: config.values.avatarCrop
         fingerprintConfigured: root.fingerprintConfigured || root.immurokAvailable
+        fingerprintStatus: root.fingerprintStatus
         authenticatingPassword: root.authenticatingPassword
         failureMessage: root.failureMessage
         inputEnabled: root.lockRequested
@@ -499,6 +538,10 @@ Item {
     id: fingerprintPam
     config: "omarchy-lock-fingerprint"
     user: root.userName
+
+    onPamMessage: {
+      if (messageIsError) root.showFingerprintRetry()
+    }
 
     onCompleted: function(result) {
       root.handleFingerprintFinished(result)
