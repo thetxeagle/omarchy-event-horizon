@@ -2,11 +2,11 @@
 
 A Quickshell lock screen forked from [Oligarchy](https://github.com/thetxeagle/omarchy-oligarchy-quickshell-lockscreen). A 12-hour clock, date, and rotating tagline sit on the left, with a frosted sign-in panel on the right. The temperature and current conditions sit level with the clock beside the sign-in panel. On portrait outputs, the sign-in panel moves below the clock and the weather stays beside the time. A large, theme-accented Omarchy mark sits above the sign-in area. The circular profile image has a theme-accented border and sits beside the display name and password field. Unlock and fingerprint hints are centered below. Hidden password characters appear as miniature Omarchy marks. A rejected password lights the field and panel outline red.
 
-![Omarchy Event Horizon lock screen preview](preview.png)
+![Event Horizon landscape lock screen with a clock, weather, and fingerprint prompt](preview.png)
 
-[Portrait screenshot](screenshots/portrait.webp) · [Rejected-password screenshot](screenshots/password-rejected.webp)
+[Portrait layout](screenshots/portrait.webp) · [Password rejection](screenshots/password-rejected.webp) · [Fingerprint feedback](screenshots/fingerprint-feedback.webp) · [Profile crop dialog](screenshots/crop-settings.webp)
 
-The screenshots show the Quickshell plugin with a sample profile, weather, and wallpaper. Event Horizon uses your active wallpaper.
+The screenshots show the Quickshell plugin with a sample profile, simulated weather and authentication states, and a space-themed sample wallpaper. Event Horizon uses your active wallpaper.
 
 ## Install
 
@@ -63,7 +63,7 @@ To report a fingerprint problem or request support for a new reader, [open an is
 
 ### Optional Immurok IK-1 unlock
 
-Event Horizon installs and runs independently of Oligarchy. The IK-1 setup is optional and uses the Immurok Linux companion. Password and fprintd unlock are part of the regular installation. Existing IK-1 users can update the helper below for rejection feedback.
+Event Horizon installs and runs independently of Oligarchy. The IK-1 setup is optional and uses the Immurok Linux companion. Password and fprintd unlock are part of the regular installation. Existing IK-1 users can update the helper below for rejection feedback. The retry message appears when the Immurok daemon reports a denial, which can take several seconds.
 
 1. Pair the IK-1, enroll a fingerprint, and enable **Screen unlock** in the Immurok Linux companion.
 2. Download `event-horizon-immurok-v1.5.0.tar.gz` from the [v1.5.0 release](https://github.com/thetxeagle/omarchy-event-horizon/releases/tag/v1.5.0) into your Downloads folder.

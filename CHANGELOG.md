@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1] - 2026-12-10
+
+### Changed
+
+- Refresh the marketplace preview and README gallery for the current landscape and portrait layouts, password rejection, fingerprint feedback, and profile crop dialog.
+- Clarify when the optional IK-1 helper can show a fingerprint retry message.
+
 ## [1.5.0] - 2026-12-10
 
 ### Added
